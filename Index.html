@@ -1,25 +1,65 @@
 <!DOCTYPE html>
-<html lang="id"><head><base target="_top"><meta charset="utf-8">
+<html lang="id"><head><meta charset="utf-8">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<title>Manajemen Sekolah</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 'Segoe UI',sans-serif;background:#eef3f0;color:#17251f}
-header{background:#14483a;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-header b{flex:1}img{width:40px;height:40px;object-fit:cover;border-radius:6px}
-nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px 16px;background:#fff;border-bottom:3px solid #e0a526}
-main{padding:16px}button,input,select,textarea{font:inherit;padding:7px 10px;border:1px solid #9db3aa;border-radius:4px;background:#fff;max-width:100%}
-button{cursor:pointer}button.p,nav .on{background:#14483a;color:#fff}
-.bar,.form{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:end}.form label{display:grid;font-size:13px}
-.wrap{overflow-x:auto;background:#fff}table{width:100%;border-collapse:collapse}th,td{padding:7px 9px;border-bottom:1px solid #dde6e2;text-align:left}
-#login{max-width:320px;margin:12vh auto;display:grid;gap:10px;padding:16px}
-</style></head><body><div id="app"></div>
+:root{--hijau:#0f3d32;--daun:#1c6b55;--emas:#d5a23a;--kabut:#f2f6f4;--garis:#dbe6e1;--tinta:#172a24}
+*{box-sizing:border-box}body{margin:0;font:14.5px/1.55 'Plus Jakarta Sans','Segoe UI',sans-serif;background:var(--kabut);color:var(--tinta)}
+h2,h3,header b{font-family:Fraunces,Georgia,serif;font-weight:600}h3{font-size:28px;margin:0 0 16px}
+header{background:var(--hijau);color:#fff;padding:12px 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:3px solid var(--emas)}
+header b{flex:1;font-size:19px}header button{background:transparent;color:#fff;border-color:#ffffff40;font-size:13px}header button:hover{background:#ffffff1a}
+img{width:42px;height:42px;object-fit:cover;border-radius:50%;background:#fff}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr)}
+nav{display:flex;flex-direction:column;gap:2px;padding:16px 10px;background:#fff;border-right:1px solid var(--garis);min-height:calc(100vh - 70px)}
+nav button{border:0;text-align:left;background:none;color:#476057;white-space:nowrap}nav button:hover{background:var(--kabut)}
+nav .on,nav .on:hover{background:var(--hijau);color:#fff;box-shadow:inset 4px 0 var(--emas)}
+main{padding:28px;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit;padding:8px 13px;border:1px solid #c3d3cc;border-radius:8px;background:#fff;max-width:100%}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--daun)}button:disabled{opacity:.4;cursor:default}
+button.p{background:var(--daun);border-color:var(--daun);color:#fff}button.p:hover{background:var(--hijau)}
+:focus-visible{outline:3px solid var(--emas);outline-offset:1px}
+.bar,.form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:end}.form label{display:grid;gap:4px;font-size:12.5px;text-transform:capitalize}
+.form{background:#fff;padding:20px;border:1px solid var(--garis);border-top:3px solid var(--emas);border-radius:12px}
+.wrap{overflow-x:auto;background:#fff;border:1px solid var(--garis);border-radius:12px}
+table{width:100%;border-collapse:collapse}th,td{padding:12px 14px;border-bottom:1px solid var(--garis);text-align:left}
+th{background:#e6efeb;text-transform:capitalize;font-size:13px;white-space:nowrap}tr:last-child td{border-bottom:0}tr:hover td{background:#f8fbf9}
+td button{padding:4px 10px;font-size:13px}td button+button{color:#a4352a}
+#isi p{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:10px 14px;max-width:560px}
+.masuk{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 10%,var(--daun),var(--hijau) 65%)}
+#login{width:100%;max-width:370px;display:grid;gap:12px;padding:34px;background:#fff;border-radius:18px;border-top:5px solid var(--emas);box-shadow:0 24px 60px #0006}
+#login h2{margin:0;font-size:30px;line-height:1.15}#login p{margin:0 0 8px;color:#5d746b}
+#muat{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--emas);display:none;z-index:9;animation:jalan 1s ease-in-out infinite alternate}
+body.sibuk #muat{display:block}@keyframes jalan{from{transform:scaleX(.1);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+@media(max-width:760px){.layout{display:block}nav{flex-direction:row;overflow-x:auto;min-height:0;padding:8px;border-bottom:1px solid var(--garis)}main{padding:16px}header{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){#muat{animation:none}}
+</style></head><body><div id="muat"></div><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let T,M,V,rows=[],cols=[],page=1,size=10,q='';
-const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{
-  if(e.message.includes('SESI_HABIS'))showLogin();else alert(e.message.replace('Error: ',''));no(e)})[fn](...a));
+// GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
+const API_URL='https://script.google.com/macros/s/AKfycbx7VqceSnedC9aVCy9Ia9TTRkTDTD2bi5fg8Z7APClMkjkLJJEVxXe-VkhWI3eVyeLLUw/exec';
+
+let T=sessionStorage.getItem('token'),M,V,rows=[],cols=[],page=1,size=10,q='',antre=0;
+async function run(fn,...args){
+  const diam=args[1]==='chat';
+  if(!diam){antre++;document.body.classList.add('sibuk')}
+  try{
+    if(!API_URL.startsWith('https://'))throw new Error('API_URL di index.html belum diisi');
+    // text/plain agar browser tidak mengirim preflight CORS, yang tidak didukung Apps Script
+    const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})});
+    const out=await res.json();
+    if(!out.ok)throw new Error(out.error);
+    return out.data;
+  }catch(e){
+    if(e.message.includes('SESI_HABIS'))showLogin();
+    else if(!diam)alert(e.message==='Failed to fetch'?'Tidak bisa terhubung ke server. Periksa internet dan URL Web App.':e.message);
+    throw e;
+  }finally{if(!diam&&!--antre)document.body.classList.remove('sibuk')}
+}
 const api=(a,t,d)=>run('api',T,a,t,d);
 
 const MENU={admin:'Setting,Users,Siswa,Kelas,Mapel,Semester,Pengajaran,Input Presensi,Presensi,Materi,Jurnal,Nilai,Sikap,Catatan',
@@ -30,9 +70,11 @@ const OPT={peran:['admin','kepsek','guru','bk','siswa'],jk:['L','P'],aktif:['Ya'
  predikat:['Sangat Baik','Baik','Cukup','Perlu Bimbingan'],hari:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],status:['Hadir','Sakit','Izin','Alpa']};
 
 let timer;
-function showLogin(){clearInterval(timer);T=null;$('#app').innerHTML=`<div id="login"><h2>Manajemen Sekolah</h2>
-<input id="u" placeholder="Username / NIS"><input id="p" type="password" placeholder="Password"><button class="p" onclick="masuk()">Masuk</button></div>`}
-async function masuk(){T=await run('login',$('#u').value,$('#p').value);await shell();}
+function showLogin(){clearInterval(timer);T=null;sessionStorage.removeItem('token');$('#app').innerHTML=`<div class="masuk"><div id="login">
+<h2>Manajemen Sekolah</h2><p>Masuk untuk melanjutkan.</p>
+<input id="u" placeholder="Username / NIS" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')masuk()">
+<button class="p" onclick="masuk()">Masuk</button></div></div>`}
+async function masuk(){T=await run('login',$('#u').value,$('#p').value);sessionStorage.setItem('token',T);await shell();}
 async function shell(){
   M=await api('meta');const u=M.user,s=M.set;
   let menu=MENU[u.peran].split(',');
@@ -40,7 +82,7 @@ async function shell(){
   $('#app').innerHTML=`<header>${s.logo?`<img src="${esc(s.logo)}">`:''}<b>${esc(s.nama_sekolah||'Nama Sekolah')} (NPSN ${esc(s.npsn||'-')})</b>
   ${u.foto?`<img src="${esc(u.foto)}">`:''}<span>${esc(u.nama)}, ${esc(u.peran)}${u.wali_kelas?', wali '+esc(u.wali_kelas):''}</span>
   <button onclick="upload('me')">Ganti foto</button><button onclick="sandi()">Ganti password</button><button onclick="keluar()">Keluar</button></header>
-  <nav>${menu.map(m=>`<button onclick="buka('${m}',this)">${m==='Siswa'&&u.peran==='siswa'?'Profil':m}</button>`).join('')}</nav><main></main>`;
+  <div class="layout"><nav>${menu.map(m=>`<button onclick="buka('${m}',this)">${m==='Siswa'&&u.peran==='siswa'?'Profil':m}</button>`).join('')}</nav><main></main></div>`;
   buka(menu[0],$('nav button'));
 }
 async function keluar(){await api('logout');showLogin()}
@@ -201,5 +243,5 @@ async function kirimChat(){
   e.value='';try{await api('kirim',ke,t)}catch(x){e.value=t;return}
   hal=1;muatChat();
 }
-showLogin();
+T?shell():showLogin();
 </script></body></html>
