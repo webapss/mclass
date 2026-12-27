@@ -45,7 +45,7 @@ td input[type=number]{width:90px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
-const API_URL='https://script.google.com/macros/s/AKfycbyTdV64CF1cnG76jeCZjuBtgUJibibtBQ_EyICp10M9pF33aYAyGZnwqvXbhnu8DMA5CA/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbwituqn3Jmva_flaE5hoc4YIl78jq8zsxyCr_qnjt1ZvUW2ePMGYOp12wahFSO_JDrHdw/exec';
 
 let T=sessionStorage.getItem('token'),M,V,rows=[],cols=[],page=1,size=10,q='',antre=0;
 async function run(fn,...args){
@@ -66,16 +66,19 @@ async function run(fn,...args){
 }
 const api=(a,t,d)=>run('api',T,a,t,d);
 
-const MENU={admin:'Setting,Users,Siswa,Kelas,Mapel,Semester,Pengajaran,Input Presensi,Input Nilai,Progres Tugas,Presensi,Materi,Jurnal,Nilai,Sikap,Catatan',
+const MENU={admin:'Setting,Users,Pegawai,Generate User,Backup & Restore,Siswa,Kelas,Mapel,Semester,Pengajaran,Input Presensi,Input Nilai,Progres Tugas,Presensi,Materi,Jurnal,Nilai,Sikap,Catatan',
  kepsek:'Progres Tugas,Siswa,Kelas,Mapel,Semester,Pengajaran,Materi,Jurnal,Catatan',
  guru:'Siswa,Pengajaran,Input Presensi,Input Nilai,Progres Tugas,Materi,Jurnal,Nilai,Sikap,Catatan,Chat',bk:'Siswa,Catatan,Chat',siswa:'Siswa,Tugas & Ujian,Chat'};
+const NAMA={Jurnal:'Jurnal Mengajar Guru',Pegawai:'Data Guru & Staf'};
+const LABEL={nis:'NIS',nisn:'NISN',nik:'NIK',nip:'NIP',jk:'Jenis Kelamin',no_hp:'No. HP/WA',moto:'Moto Hidup'};
+const lbl=c=>LABEL[c]||c.replace(/_/g,' '),nm=v=>NAMA[v]||v,az=(a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id');
 const REKAP=['Rekap Kehadiran','Rekap Sikap','Rekap Nilai'];
-const OPT={peran:['admin','kepsek','guru','bk','siswa'],jk:['L','P'],aktif:['Ya','Tidak'],jenis:['Materi','Tugas','Ujian','Harian','UTS','UAS'],
+const OPT={agama:['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu'],peran:['admin','kepsek','guru','bk','siswa'],jk:['L','P'],aktif:['Ya','Tidak'],jenis:['Materi','Tugas','Ujian','Harian','UTS','UAS'],
  predikat:['Sangat Baik','Baik','Cukup','Perlu Bimbingan'],hari:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],status:['Hadir','Sakit','Izin','Alpa']};
 
-const GRUP={'Data master':'Setting,Users,Siswa,Kelas,Mapel,Semester,Pengajaran','Pembelajaran':'Materi,Jurnal,Tugas & Ujian,Progres Tugas',
- 'Input per kelas':'Input Presensi,Input Nilai','Data siswa':'Presensi,Nilai,Sikap,Catatan','Rekap':REKAP.join(),'Komunikasi':'Chat'};
-const IKON={Setting:'⚙️',Users:'👥',Siswa:'🎓',Kelas:'🏫',Mapel:'📚',Semester:'🗓️',Pengajaran:'🧑‍🏫',Materi:'📎',Jurnal:'📓','Tugas & Ujian':'📝','Progres Tugas':'✅',
+const GRUP={'Data master':'Setting,Pegawai,Siswa,Kelas,Mapel,Semester,Pengajaran','Pembelajaran':'Materi,Jurnal,Tugas & Ujian,Progres Tugas',
+ 'Input per kelas':'Input Presensi,Input Nilai','Data siswa':'Presensi,Nilai,Sikap,Catatan','Rekap':REKAP.join(),'Komunikasi':'Chat','Akun':'Users,Generate User,Ubah Password,Backup & Restore'};
+const IKON={Pegawai:'🪪','Generate User':'🔑','Ubah Password':'🔒','Backup & Restore':'💾',Setting:'⚙️',Users:'👥',Siswa:'🎓',Kelas:'🏫',Mapel:'📚',Semester:'🗓️',Pengajaran:'🧑‍🏫',Materi:'📎',Jurnal:'📓','Tugas & Ujian':'📝','Progres Tugas':'✅',
  'Input Presensi':'🙋','Input Nilai':'✏️',Presensi:'📋',Nilai:'💯',Sikap:'🤝',Catatan:'🗒️','Rekap Kehadiran':'📊','Rekap Sikap':'📈','Rekap Nilai':'🏅',Chat:'💬'};
 let timer,hb,kf='',online={jumlah:0,nama:[]};
 async function ping(){
@@ -98,18 +101,18 @@ async function masuk(){T=await run('login',$('#u').value,$('#p').value);sessionS
 async function shell(){
   M=await api('meta');const u=M.user,s=M.set;
   let menu=MENU[u.peran].split(',');
-  menu=menu.concat(u.peran==='bk'?[REKAP[0]]:REKAP);
+  menu=menu.concat(u.peran==='bk'?[REKAP[0]]:REKAP,'Ubah Password');M.opt.siswa.sort(az);
   $('#app').innerHTML=`<header><button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('buka')">☰</button>${s.logo?`<img src="${esc(s.logo)}">`:''}<b>${esc(s.nama_sekolah||'Nama Sekolah')} (NPSN ${esc(s.npsn||'-')})</b>
   ${u.foto?`<img src="${esc(u.foto)}">`:''}<span>${esc(u.nama)}, ${esc(u.peran)}${u.wali_kelas?', wali '+esc(u.wali_kelas):''}</span>
-  <button id="on" onclick="daftarOnline()">🟢</button><button onclick="upload('me')">Ganti foto</button><button onclick="sandi()">Ganti password</button><button onclick="keluar()">Keluar</button></header>
+  <button id="on" onclick="daftarOnline()">🟢</button><button onclick="upload('me')">Ganti foto</button><button onclick="keluar()">Keluar</button></header>
   <div id="daftar"></div><div class="layout"><nav>${Object.entries(GRUP).map(([g,l])=>{
     const isi=l.split(',').filter(m=>menu.includes(m));
-    return isi.length?`<h4>${g}</h4>`+isi.map(m=>`<button data-m="${m}" onclick="buka('${m}',this)"><span>${IKON[m]}</span>${m==='Siswa'&&u.peran==='siswa'?'Profil':m}</button>`).join(''):''}).join('')}</nav><main></main></div>`;
+    return isi.length?`<h4>${g}</h4>`+isi.map(m=>`<button data-m="${m}" onclick="buka('${m}',this)"><span>${IKON[m]}</span>${m==='Siswa'&&u.peran==='siswa'?'Profil':nm(m)}</button>`).join(''):''}).join('')}</nav><main></main></div>`;
   clearInterval(hb);hb=setInterval(ping,45000);ping();
-  buka(menu[0],$(`nav [data-m="${menu[0]}"]`));
+  const awal=M.bawaan?'Ubah Password':menu[0];
+  buka(awal,$(`nav [data-m="${awal}"]`));
 }
 async function keluar(){await api('logout');showLogin()}
-async function sandi(){const p=prompt('Password baru (min. 6 karakter)');if(p){await api('pass','',p);alert('Password diganti')}}
 function upload(target){
   const f=document.createElement('input');f.type='file';f.accept='image/*';
   f.onchange=()=>{const i=new Image();i.onload=async()=>{const c=document.createElement('canvas');c.width=c.height=160;
@@ -121,7 +124,7 @@ function upload(target){
 const fields=()=>cols.filter(c=>!['id','semester','guru'].includes(c)||V==='Semester'&&c==='semester'||M.user.peran==='admin'&&c==='guru');
 const canWrite=()=>{const w={Presensi:'guru',Materi:'guru',Jurnal:'guru',Nilai:'guru',Sikap:'guru',Catatan:'guru,bk'};
   return M.user.peran==='admin'||(w[V]||'').split(',').includes(M.user.peran)};
-const SCHEMA={Setting:'nama_sekolah,npsn',Users:'username,password,nama,peran,wali_kelas',Siswa:'nisn,nama,jk,kelas,alamat,guru_wali',
+const SCHEMA={Setting:'nama_sekolah,npsn',Users:'username,password,nama,peran,wali_kelas',Siswa:'nis,nisn,nama,jk,tempat_lahir,tanggal_lahir,nik,agama,kelas,alamat,ayah,ibu,no_hp,moto,guru_wali',Pegawai:'nip,nama,peran,wali_kelas',
  Kelas:'kelas,tingkat',Mapel:'mapel,kode',Semester:'semester,aktif',Pengajaran:'guru,mapel,kelas,hari,jam',
  Presensi:'tanggal,semester,mapel,nisn,status,guru',Materi:'tanggal,semester,kelas,mapel,jenis,judul,soal_isi,link,lampiran,guru',
  Jurnal:'tanggal,semester,kelas,mapel,jam,materi,kegiatan,guru',Nilai:'tanggal,semester,mapel,nisn,jenis,judul,nilai,guru',
@@ -134,16 +137,32 @@ async function buka(v,btn){
   if(v==='Progres Tugas')return progres();
   if(REKAP.includes(v))return rekap();
   if(v==='Chat')return chat();
+  if(v==='Ubah Password')return sandi();
+  if(v==='Generate User')return buatUser();
+  if(v==='Backup & Restore')return cadangan();
+  if(v==='Siswa'&&M.user.peran==='siswa')return profil();
   if(v==='Tugas & Ujian')return tugas();
   rows=await api('load',v);
   cols=SCHEMA[v].split(',');
+  rows.forEach(r=>{if(r.nisn&&!r.nama)r.nama=M.opt.siswa.find(s=>s.nisn===r.nisn)?.nama||''});
+  if(M.user.peran==='bk'&&(v==='Siswa'||v==='Catatan')){
+    const c=v==='Catatan'?rows:await api('load','Catatan');if(V!==v)return;
+    const n={};c.forEach(x=>n[x.nisn]=(n[x.nisn]||0)+1);rows.forEach(r=>r.jumlah_catatan=n[r.nisn]||0);
+  }
   const w=canWrite();
-  $('main').innerHTML=`<h3>${v}</h3><div class="bar">${w?`<button class="p" onclick="edit()">Tambah</button>
+  $('main').innerHTML=`<h3>${nm(v)}</h3>${v==='Jurnal'&&w?jadwalBar():''}<div class="bar">${w?`<button class="p" onclick="edit()">Tambah</button>
   <button onclick="template()">Template Excel</button><label>Import Excel <input type="file" accept=".xlsx,.xls" onchange="impor(this)"></label>`:''}
   ${v==='Setting'&&w?`<button onclick="upload('logo')">Unggah logo</button>`:''}</div><div id="form"></div><div id="list"></div>`;
   tabel();
 }
-function view(){return rows.filter(r=>(!kf||r.kelas===kf)&&cols.some(c=>String(r[c]??'').toLowerCase().includes(q)))}
+function kol(){
+  const k=[...cols];
+  if(k.includes('nisn')&&!k.includes('nama'))k.splice(k.indexOf('nisn')+1,0,'nama');
+  if(rows.some(r=>r.jumlah_catatan!==undefined))k.push('jumlah_catatan');
+  return k;
+}
+function view(){return rows.filter(r=>(!kf||r.kelas===kf)&&kol().some(c=>String(r[c]??'').toLowerCase().includes(q)))
+  .sort((a,b)=>(b.jumlah_catatan||0)-(a.jumlah_catatan||0)||az(a,b))}
 function tabel(){
   if(!$('#q'))$('#list').innerHTML=`<div class="bar"><input id="q" placeholder="Cari" oninput="q=this.value.toLowerCase();page=1;tabel()">
   ${!V.startsWith('Input')&&rows.some(r=>r.nisn&&r.kelas)?`<select aria-label="Filter kelas" onchange="kf=this.value;page=1;tabel()"><option value="">Semua kelas</option>${[...new Set(rows.map(r=>r.kelas))].sort().map(k=>`<option>${esc(k)}</option>`).join('')}</select>`:''}
@@ -154,8 +173,8 @@ function tabel(){
   const cell=(r,c)=>V==='Input Presensi'&&c==='status'?`<select onchange="rows[${rows.indexOf(r)}].status=this.value">${opsi(OPT.status,r.status)}</select>`
     :V==='Input Nilai'&&c==='nilai'?`<input type="number" min="0" max="100" value="${esc(r.nilai)}" oninput="rows[${rows.indexOf(r)}].nilai=this.value">`
     :(c==='link'||c==='lampiran')&&/^https?:\/\//.test(r[c])?`<a href="${esc(r[c])}" target="_blank" rel="noopener">Buka</a>`:esc(r[c]);
-  $('#tb').innerHTML=`<div class="wrap"><table><tr>${cols.map(c=>`<th>${c.replace('_',' ')}</th>`).join('')}${act?'<th>Aksi</th>':''}</tr>
-  ${d.slice((page-1)*n,page*n).map(r=>`<tr>${cols.map(c=>`<td>${c==='password'?'':cell(r,c)}</td>`).join('')}
+  $('#tb').innerHTML=`<div class="wrap"><table><tr>${kol().map(c=>`<th>${lbl(c)}</th>`).join('')}${act?'<th>Aksi</th>':''}</tr>
+  ${d.slice((page-1)*n,page*n).map(r=>`<tr>${kol().map(c=>`<td>${c==='password'?'':cell(r,c)}</td>`).join('')}
   ${act?`<td><button onclick="edit('${esc(r.id)}')">Ubah</button> <button onclick="hapus('${esc(r.id)}')">Hapus</button></td>`:''}</tr>`).join('')
   ||'<tr><td colspan="12">Belum ada data.</td></tr>'}</table></div>
   <div class="bar"><button onclick="page--;tabel()" ${page<2?'disabled':''}>Sebelumnya</button>Halaman ${page} dari ${max}
@@ -169,11 +188,11 @@ function input(c,v){
   if(c!=='nisn'&&list[c])return `<select name="${c}"><option></option>${opsi(list[c],v)}</select>`;
   if(c==='lampiran')return `<input type="hidden" name="lampiran" value="${esc(v)}"><input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="lampir(this)">`;
   if(c==='soal_isi'||c==='kegiatan')return `<textarea name="${c}" rows="3" cols="40">${esc(v)}</textarea>`;
-  return `<input name="${c}" type="${c==='tanggal'?'date':c==='password'?'password':['nilai','poin'].includes(c)?'number':'text'}" value="${esc(v)}">`;
+  return `<input name="${c}" type="${c==='tanggal'||c==='tanggal_lahir'?'date':c==='password'?'password':['nilai','poin'].includes(c)?'number':'text'}" value="${esc(v)}">`;
 }
 function edit(id){
   const r=rows.find(x=>x.id===id)||{};
-  $('#form').innerHTML=`<div class="form">${fields().map(c=>`<label>${c.replace('_',' ')}${input(c,r[c]??'')}</label>`).join('')}
+  $('#form').innerHTML=`<div class="form">${fields().map(c=>`<label>${lbl(c)}${input(c,r[c]??'')}</label>`).join('')}
   <button class="p" onclick="simpan('${esc(id||'')}')">Simpan</button><button onclick="$('#form').innerHTML=''">Batal</button></div>`;
 }
 async function kirim(data){await api('save',V,data);alert(data.length+' baris disimpan');M=await api('meta');if(V==='Setting')return shell();buka(V,$('nav .on'))}
@@ -188,12 +207,12 @@ async function impor(el){
     delete r.id;return r});
   if(data.length)kirim(data);
 }
-const isi=()=>{const c=cols.filter(c=>c!=='password');return[c,...view().map(r=>c.map(k=>r[k]??''))]};
-function excel(){tulis(isi(),V)}
+const isi=()=>{const c=kol().filter(c=>c!=='password');return[c,...view().map(r=>c.map(k=>r[k]??''))]};
+function excel(){tulis(isi(),nm(V))}
 function pdf(){
   const d=new jspdf.jsPDF({orientation:'landscape'}),s=M.set,[h,...b]=isi();
   if(s.logo)d.addImage(s.logo,'JPEG',14,8,18,18);
-  d.text(`${s.nama_sekolah||''} (NPSN ${s.npsn||'-'})`,36,16);d.text(V,36,23);
+  d.text(`${s.nama_sekolah||''} (NPSN ${s.npsn||'-'})`,36,16);d.text(nm(V),36,23);
   d.autoTable({head:[h],body:b,startY:30});d.save(V+'.pdf');
 }
 function lampir(el){
@@ -262,9 +281,79 @@ async function progres(){
   const d=await api('progres');if(V!=='Progres Tugas')return;
   const kls=[...new Set(d.map(t=>t.kelas))].sort();
   const gambar=k=>$('#pg').innerHTML=d.filter(t=>!k||t.kelas===k).map(t=>`<details><summary><b>${esc(t.judul)}</b>, ${esc(t.mapel)}, kelas ${esc(t.kelas)}: ${t.siswa.filter(s=>s.sudah).length} dari ${t.siswa.length} sudah mengerjakan</summary>
-    ${t.siswa.map(s=>`<div>${esc(s.nama)} (${esc(s.nisn)}) <span class="${s.sudah?'ok':'belum'}">${s.sudah?'Sudah':'Belum'}</span></div>`).join('')}</details>`).join('')||'<p>Belum ada tugas.</p>';
+    ${t.siswa.sort(az).map(s=>`<div>${esc(s.nama)} (${esc(s.nisn)}) <span class="${s.sudah?'ok':'belum'}">${s.sudah?'Sudah':'Belum'}</span></div>`).join('')}</details>`).join('')||'<p>Belum ada tugas.</p>';
   $('main').innerHTML=`<h3>Progres Tugas</h3><div class="bar"><select id="fk"><option value="">Semua kelas</option>${opsi(kls)}</select></div><div id="pg"></div>`;
   $('#fk').onchange=e=>gambar(e.target.value);gambar('');
+}
+function sandi(){
+  $('main').innerHTML=`<h3>Ubah Password</h3>${M.bawaan?'<p class="belum">Anda masih memakai password bawaan. Segera ganti.</p>':''}<div class="form">
+  <label>Password lama<input id="pl" type="password"></label><label>Password baru (min. 6)<input id="pb" type="password"></label>
+  <label>Ulangi password baru<input id="pu" type="password"></label><button class="p" onclick="gantiSandi()">Simpan</button></div>`;
+}
+async function gantiSandi(){
+  const lama=$('#pl').value,baru=$('#pb').value;
+  if(baru!==$('#pu').value)return alert('Ulangan password tidak sama');
+  await api('pass','',{lama,baru});M.bawaan=false;alert('Password diganti');sandi();
+}
+async function profil(){
+  const r=(await api('load','Siswa'))[0];if(V!=='Siswa')return;
+  if(!r)return $('main').innerHTML='<p>Data siswa belum ada. Hubungi admin.</p>';
+  $('main').innerHTML=`<h3>Profil Saya</h3><p>Kelas ${esc(r.kelas)}. NISN hanya bisa diubah admin karena dipakai untuk login.</p>
+  <div class="form" id="form">${'nis,nisn,nama,jk,tempat_lahir,tanggal_lahir,nik,agama,alamat,ayah,ibu,no_hp,moto'.split(',')
+  .map(c=>`<label>${lbl(c)}${c==='nisn'?`<input value="${esc(r.nisn)}" disabled>`:input(c,r[c]??'')}</label>`).join('')}
+  <button class="p" onclick="simpanProfil()">Simpan</button></div>`;
+}
+async function simpanProfil(){
+  const d={};document.querySelectorAll('#form [name]').forEach(e=>d[e.name]=e.value);
+  await api('profil','',d);alert('Profil disimpan');
+}
+function buatUser(){
+  $('main').innerHTML=`<h3>Generate User</h3><p>Sumber: menu Data Guru & Staf dan Siswa. Akun yang sudah ada tidak dibuat ulang.</p>
+  <p>Guru, BK, kepsek: username NIP, atau nama lengkap huruf kecil tanpa spasi jika NIP kosong. Password <b>guru123</b>.<br>Siswa: username NISN, password <b>siswa123</b>.</p>
+  <button class="p" onclick="jalankanUser()">Buat akun sekarang</button>`;
+}
+async function jalankanUser(){
+  const r=await api('generate');M=await api('meta');M.opt.siswa.sort(az);
+  alert(`${r.baru} akun baru dibuat, ${r.direset} password siswa bawaan lama diganti menjadi siswa123.`);
+}
+function cadangan(){
+  $('main').innerHTML=`<h3>Backup & Restore</h3><p>File backup berisi data pribadi dan akun. Simpan di tempat aman, jangan unggah ke GitHub. File lampiran di Drive tidak ikut.</p>
+  <div class="bar"><button class="p" onclick="unduhCadangan()">Unduh backup</button></div>
+  <div class="bar"><label>Restore dari file backup (menimpa semua data) <input type="file" accept=".json" onchange="pulihkan(this)"></label></div>`;
+}
+async function unduhCadangan(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(await api('backup'))],{type:'application/json'}));
+  a.download=`backup-sekolah-${new Date().toLocaleDateString('en-CA')}.json`;a.click();
+}
+async function pulihkan(el){
+  const f=el.files[0];el.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(e){return alert('File bukan backup yang valid')}
+  if(!confirm(`Semua data akan diganti dengan backup ${d.waktu||''}. Lanjutkan?`))return;
+  await api('restore','',d);alert('Data dipulihkan. Silakan masuk lagi.');await keluar();
+}
+function jadwalBar(){
+  return `<div class="bar"><label>Isi dari jadwal mengajar <input id="tj" type="date" value="${new Date().toLocaleDateString('en-CA')}"></label>
+  <button class="p" onclick="jadwal()">Tampilkan jadwal</button></div><div id="jadwal"></div>`;
+}
+let agenda=[];
+function jadwal(){
+  const t=$('#tj').value;if(!t)return;
+  const hari=['Minggu',...OPT.hari][new Date(t+'T12:00').getDay()];
+  agenda=M.opt.ajar.filter(p=>p.hari===hari&&(M.user.peran==='admin'||p.guru===M.user.username)).map(p=>{
+    const x={tanggal:t,kelas:p.kelas,mapel:p.mapel,jam:p.jam,guru:p.guru};
+    const o=rows.find(r=>['tanggal','kelas','mapel','jam','guru'].every(k=>r[k]===x[k]));
+    return {...x,id:o?.id||'',materi:o?.materi||'',kegiatan:o?.kegiatan||''};
+  });
+  $('#jadwal').innerHTML=agenda.length?agenda.map((x,i)=>`<div class="form" data-i="${i}"><b>${esc(x.jam)}, ${esc(x.kelas)}, ${esc(x.mapel)}</b>
+  <label>Materi<input value="${esc(x.materi)}"></label><label>Kegiatan<textarea rows="2" cols="40">${esc(x.kegiatan)}</textarea></label></div>`).join('')
+  +'<button class="p" onclick="simpanJadwal()">Simpan jurnal</button>':`<p>Tidak ada jadwal hari ${hari}.</p>`;
+}
+function simpanJadwal(){
+  const d=[...document.querySelectorAll('#jadwal [data-i]')].map(e=>({...agenda[e.dataset.i],materi:e.querySelector('input').value,kegiatan:e.querySelector('textarea').value}))
+    .filter(x=>x.materi||x.kegiatan);
+  if(!d.length)return alert('Isi materi atau kegiatan dulu');
+  kirim(d);
 }
 async function rekap(){
   const src=V==='Rekap Kehadiran'?'Presensi':V==='Rekap Nilai'?'Nilai':'Sikap';
@@ -295,7 +384,7 @@ async function tandai(id,v){await api('kerja',id,v);tugas()}
 let pesan=[],hal=1,semua=false;
 async function chat(){
   const k=await api('kontak');if(V!=='Chat')return;
-  k.sort((a,b)=>b.baru-a.baru);
+  k.sort((a,b)=>b.baru-a.baru||az(a,b));
   $('main').innerHTML=`<h3>Chat</h3><div class="bar"><select id="ke" onchange="hal=1;pesan=[];muatChat()"><option value="">Pilih kontak</option>
   ${k.map(x=>`<option value="${esc(x.username)}">${x.baru?'● ':''}${esc(x.nama+' ('+x.peran+(x.wali?', wali '+x.wali:'')+')')}</option>`).join('')}</select>
   <label><input type="checkbox" onchange="semua=this.checked;hal=1;gambarChat()"> Tampilkan semua</label></div><div id="isi"></div>
