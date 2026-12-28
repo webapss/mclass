@@ -45,7 +45,7 @@ td input[type=number]{width:90px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
-const API_URL='https://script.google.com/macros/s/AKfycbwituqn3Jmva_flaE5hoc4YIl78jq8zsxyCr_qnjt1ZvUW2ePMGYOp12wahFSO_JDrHdw/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbyf-Lwu7sHyWitl-BnvJG1S-u0w5gmDmj--T4EaRex-S6Smacxtxj4RN-C6JeKlgNvi/exec';
 
 let T=sessionStorage.getItem('token'),M,V,rows=[],cols=[],page=1,size=10,q='',antre=0;
 async function run(fn,...args){
@@ -64,21 +64,28 @@ async function run(fn,...args){
     throw e;
   }finally{if(!diam&&!--antre)document.body.classList.remove('sibuk')}
 }
-const api=(a,t,d)=>run('api',T,a,t,d);
+let per=sessionStorage.getItem('per')||'',aktifMenu='',peranUser='';
+const api=(a,t,d)=>run('api',T,a,t,d,per);
+const AKUN={'Akun Admin':'admin','Akun Guru':'guru','Akun Guru BK':'bk','Akun Siswa':'siswa','Akun Kepsek':'kepsek'};
+const tampil=(c,v)=>['guru','guru_wali'].includes(c)?M.opt.nama[v]||v:v;
+async function isiPeriode(){
+  const p=await run('periode');
+  if($('#per'))$('#per').innerHTML=p.map(x=>`<option ${x.aktif?'selected':''} value="${esc(x.label)}">${esc(x.label)}${x.aktif?' (aktif)':''}</option>`).join('')||'<option value="">Semester belum diatur</option>';
+}
 
-const MENU={admin:'Setting,Users,Pegawai,Generate User,Backup & Restore,Siswa,Kelas,Mapel,Semester,Pengajaran,Input Presensi,Input Nilai,Progres Tugas,Presensi,Materi,Jurnal,Nilai,Sikap,Catatan',
+const MENU={admin:'Setting,Akun Admin,Akun Guru,Akun Guru BK,Akun Siswa,Akun Kepsek,Pegawai,Generate User,Backup & Restore,Siswa,Kelas,Mapel,Semester,Pengajaran,Input Presensi,Input Nilai,Progres Tugas,Presensi,Materi,Jurnal,Nilai,Sikap,Catatan',
  kepsek:'Progres Tugas,Siswa,Kelas,Mapel,Semester,Pengajaran,Materi,Jurnal,Catatan',
  guru:'Siswa,Pengajaran,Input Presensi,Input Nilai,Progres Tugas,Materi,Jurnal,Nilai,Sikap,Catatan,Chat',bk:'Siswa,Catatan,Chat',siswa:'Siswa,Tugas & Ujian,Chat'};
 const NAMA={Jurnal:'Jurnal Mengajar Guru',Pegawai:'Data Guru & Staf'};
 const LABEL={nis:'NIS',nisn:'NISN',nik:'NIK',nip:'NIP',jk:'Jenis Kelamin',no_hp:'No. HP/WA',moto:'Moto Hidup'};
-const lbl=c=>LABEL[c]||c.replace(/_/g,' '),nm=v=>NAMA[v]||v,az=(a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id');
+const lbl=c=>c==='tahun'?'Tahun Pelajaran':LABEL[c]||c.replace(/_/g,' '),nm=v=>NAMA[v]||v,az=(a,b)=>String(a.nama||'').localeCompare(String(b.nama||''),'id');
 const REKAP=['Rekap Kehadiran','Rekap Sikap','Rekap Nilai'];
 const OPT={agama:['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu'],peran:['admin','kepsek','guru','bk','siswa'],jk:['L','P'],aktif:['Ya','Tidak'],jenis:['Materi','Tugas','Ujian','Harian','UTS','UAS'],
  predikat:['Sangat Baik','Baik','Cukup','Perlu Bimbingan'],hari:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],status:['Hadir','Sakit','Izin','Alpa']};
 
 const GRUP={'Data master':'Setting,Pegawai,Siswa,Kelas,Mapel,Semester,Pengajaran','Pembelajaran':'Materi,Jurnal,Tugas & Ujian,Progres Tugas',
- 'Input per kelas':'Input Presensi,Input Nilai','Data siswa':'Presensi,Nilai,Sikap,Catatan','Rekap':REKAP.join(),'Komunikasi':'Chat','Akun':'Users,Generate User,Ubah Password,Backup & Restore'};
-const IKON={Pegawai:'🪪','Generate User':'🔑','Ubah Password':'🔒','Backup & Restore':'💾',Setting:'⚙️',Users:'👥',Siswa:'🎓',Kelas:'🏫',Mapel:'📚',Semester:'🗓️',Pengajaran:'🧑‍🏫',Materi:'📎',Jurnal:'📓','Tugas & Ujian':'📝','Progres Tugas':'✅',
+ 'Input per kelas':'Input Presensi,Input Nilai','Data siswa':'Presensi,Nilai,Sikap,Catatan','Rekap':REKAP.join(),'Komunikasi':'Chat','Akun':'Akun Admin,Akun Guru,Akun Guru BK,Akun Siswa,Akun Kepsek,Generate User,Ubah Password,Backup & Restore'};
+const IKON={'Akun Admin':'🛡️','Akun Guru':'🧑‍🏫','Akun Guru BK':'🧭','Akun Siswa':'🎒','Akun Kepsek':'👔',Pegawai:'🪪','Generate User':'🔑','Ubah Password':'🔒','Backup & Restore':'💾',Setting:'⚙️',Users:'👥',Siswa:'🎓',Kelas:'🏫',Mapel:'📚',Semester:'🗓️',Pengajaran:'🧑‍🏫',Materi:'📎',Jurnal:'📓','Tugas & Ujian':'📝','Progres Tugas':'✅',
  'Input Presensi':'🙋','Input Nilai':'✏️',Presensi:'📋',Nilai:'💯',Sikap:'🤝',Catatan:'🗒️','Rekap Kehadiran':'📊','Rekap Sikap':'📈','Rekap Nilai':'🏅',Chat:'💬'};
 let timer,hb,kf='',online={jumlah:0,nama:[]};
 async function ping(){
@@ -96,15 +103,16 @@ function daftarOnline(){
 function showLogin(){clearInterval(timer);clearInterval(hb);document.body.classList.remove('buka');T=null;sessionStorage.removeItem('token');$('#app').innerHTML=`<div class="masuk"><div id="login">
 <h2>Manajemen Sekolah</h2><p>Masuk untuk melanjutkan.</p>
 <input id="u" placeholder="Username / NISN" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')masuk()">
-<button class="p" onclick="masuk()">Masuk</button></div></div>`}
-async function masuk(){T=await run('login',$('#u').value,$('#p').value);sessionStorage.setItem('token',T);await shell();}
+<select id="per" aria-label="Semester dan tahun pelajaran"><option value="">Semester aktif</option></select>
+<button class="p" onclick="masuk()">Masuk</button></div></div>`;isiPeriode().catch(()=>{})}
+async function masuk(){per=$('#per').value;sessionStorage.setItem('per',per);T=await run('login',$('#u').value,$('#p').value);sessionStorage.setItem('token',T);await shell();}
 async function shell(){
-  M=await api('meta');const u=M.user,s=M.set;
+  M=await api('meta');per=M.per;const u=M.user,s=M.set;
   let menu=MENU[u.peran].split(',');
   menu=menu.concat(u.peran==='bk'?[REKAP[0]]:REKAP,'Ubah Password');M.opt.siswa.sort(az);
   $('#app').innerHTML=`<header><button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('buka')">☰</button>${s.logo?`<img src="${esc(s.logo)}">`:''}<b>${esc(s.nama_sekolah||'Nama Sekolah')} (NPSN ${esc(s.npsn||'-')})</b>
   ${u.foto?`<img src="${esc(u.foto)}">`:''}<span>${esc(u.nama)}, ${esc(u.peran)}${u.wali_kelas?', wali '+esc(u.wali_kelas):''}</span>
-  <button id="on" onclick="daftarOnline()">🟢</button><button onclick="upload('me')">Ganti foto</button><button onclick="keluar()">Keluar</button></header>
+  <select aria-label="Periode" onchange="per=this.value;sessionStorage.setItem('per',per);shell()">${M.periode.map(x=>`<option ${x.label===M.per?'selected':''}>${esc(x.label)}</option>`).join('')}</select><button id="on" onclick="daftarOnline()">🟢</button><button onclick="upload('me')">Ganti foto</button><button onclick="keluar()">Keluar</button></header>
   <div id="daftar"></div><div class="layout"><nav>${Object.entries(GRUP).map(([g,l])=>{
     const isi=l.split(',').filter(m=>menu.includes(m));
     return isi.length?`<h4>${g}</h4>`+isi.map(m=>`<button data-m="${m}" onclick="buka('${m}',this)"><span>${IKON[m]}</span>${m==='Siswa'&&u.peran==='siswa'?'Profil':nm(m)}</button>`).join(''):''}).join('')}</nav><main></main></div>`;
@@ -122,16 +130,16 @@ function upload(target){
   f.click();
 }
 const fields=()=>cols.filter(c=>!['id','semester','guru'].includes(c)||V==='Semester'&&c==='semester'||M.user.peran==='admin'&&c==='guru');
-const canWrite=()=>{const w={Presensi:'guru',Materi:'guru',Jurnal:'guru',Nilai:'guru',Sikap:'guru',Catatan:'guru,bk'};
+const canWrite=()=>{const w={Presensi:'guru',Materi:'guru',Jurnal:'guru',Nilai:'guru',Sikap:'guru',Catatan:'guru,bk',Pengajaran:'guru'};
   return M.user.peran==='admin'||(w[V]||'').split(',').includes(M.user.peran)};
 const SCHEMA={Setting:'nama_sekolah,npsn',Users:'username,password,nama,peran,wali_kelas',Siswa:'nis,nisn,nama,jk,tempat_lahir,tanggal_lahir,nik,agama,kelas,alamat,ayah,ibu,no_hp,moto,guru_wali',Pegawai:'nip,nama,peran,wali_kelas',
- Kelas:'kelas,tingkat',Mapel:'mapel,kode',Semester:'semester,aktif',Pengajaran:'guru,mapel,kelas,hari,jam',
+ Kelas:'kelas,tingkat',Mapel:'mapel,kode',Semester:'semester,tahun,aktif',Pengajaran:'guru,mapel,kelas,hari,jam',
  Presensi:'tanggal,semester,mapel,nisn,status,guru',Materi:'tanggal,semester,kelas,mapel,jenis,judul,soal_isi,link,lampiran,guru',
  Jurnal:'tanggal,semester,kelas,mapel,jam,materi,kegiatan,guru',Nilai:'tanggal,semester,mapel,nisn,jenis,judul,nilai,guru',
  Sikap:'tanggal,semester,nisn,sikap,predikat,keterangan,guru',Catatan:'tanggal,semester,nisn,poin,keterangan,guru'};
 
 async function buka(v,btn){
-  clearInterval(timer);V=v;page=1;q='';kf='';size=10;rows=[];document.body.classList.remove('buka');
+  clearInterval(timer);aktifMenu=v;peranUser=AKUN[v]||'';V=peranUser?'Users':v;const judul=v;v=V;page=1;q='';kf='';size=10;rows=[];document.body.classList.remove('buka');
   document.querySelectorAll('nav button').forEach(b=>b.className=b===btn?'on':'');
   if(v==='Input Presensi'||v==='Input Nilai')return massal();
   if(v==='Progres Tugas')return progres();
@@ -142,7 +150,7 @@ async function buka(v,btn){
   if(v==='Backup & Restore')return cadangan();
   if(v==='Siswa'&&M.user.peran==='siswa')return profil();
   if(v==='Tugas & Ujian')return tugas();
-  rows=await api('load',v);
+  rows=await api('load',v);if(peranUser)rows=rows.filter(r=>r.peran===peranUser);
   cols=SCHEMA[v].split(',');
   rows.forEach(r=>{if(r.nisn&&!r.nama)r.nama=M.opt.siswa.find(s=>s.nisn===r.nisn)?.nama||''});
   if(M.user.peran==='bk'&&(v==='Siswa'||v==='Catatan')){
@@ -150,7 +158,7 @@ async function buka(v,btn){
     const n={};c.forEach(x=>n[x.nisn]=(n[x.nisn]||0)+1);rows.forEach(r=>r.jumlah_catatan=n[r.nisn]||0);
   }
   const w=canWrite();
-  $('main').innerHTML=`<h3>${nm(v)}</h3>${v==='Jurnal'&&w?jadwalBar():''}<div class="bar">${w?`<button class="p" onclick="edit()">Tambah</button>
+  $('main').innerHTML=`<h3>${nm(judul)}</h3>${v==='Jurnal'&&w?jadwalBar():''}<div class="bar">${w?`<button class="p" onclick="edit()">Tambah</button>
   <button onclick="template()">Template Excel</button><label>Import Excel <input type="file" accept=".xlsx,.xls" onchange="impor(this)"></label>`:''}
   ${v==='Setting'&&w?`<button onclick="upload('logo')">Unggah logo</button>`:''}</div><div id="form"></div><div id="list"></div>`;
   tabel();
@@ -161,7 +169,7 @@ function kol(){
   if(rows.some(r=>r.jumlah_catatan!==undefined))k.push('jumlah_catatan');
   return k;
 }
-function view(){return rows.filter(r=>(!kf||r.kelas===kf)&&kol().some(c=>String(r[c]??'').toLowerCase().includes(q)))
+function view(){return rows.filter(r=>(!kf||r.kelas===kf)&&kol().some(c=>String(tampil(c,r[c])??'').toLowerCase().includes(q)))
   .sort((a,b)=>(b.jumlah_catatan||0)-(a.jumlah_catatan||0)||az(a,b))}
 function tabel(){
   if(!$('#q'))$('#list').innerHTML=`<div class="bar"><input id="q" placeholder="Cari" oninput="q=this.value.toLowerCase();page=1;tabel()">
@@ -169,20 +177,24 @@ function tabel(){
   <select onchange="size=+this.value;page=1;tabel()"><option value="10">10 baris</option><option value="0" ${size?'':'selected'}>Semua</option></select>
   <button onclick="excel()">Unduh Excel</button><button onclick="pdf()">Unduh PDF</button></div><div id="tb"></div>`;
   const d=view(),n=size||d.length||1,max=Math.ceil(d.length/n)||1;page=Math.min(page,max);
-  const act=canWrite()&&SCHEMA[V]&&V!=='Input Presensi';
+  const act=canWrite()&&!!SCHEMA[V],hps=!!SCHEMA[V]&&V!=='Setting'&&d.some(bisaHapus);
   const cell=(r,c)=>V==='Input Presensi'&&c==='status'?`<select onchange="rows[${rows.indexOf(r)}].status=this.value">${opsi(OPT.status,r.status)}</select>`
     :V==='Input Nilai'&&c==='nilai'?`<input type="number" min="0" max="100" value="${esc(r.nilai)}" oninput="rows[${rows.indexOf(r)}].nilai=this.value">`
-    :(c==='link'||c==='lampiran')&&/^https?:\/\//.test(r[c])?`<a href="${esc(r[c])}" target="_blank" rel="noopener">Buka</a>`:esc(r[c]);
-  $('#tb').innerHTML=`<div class="wrap"><table><tr>${kol().map(c=>`<th>${lbl(c)}</th>`).join('')}${act?'<th>Aksi</th>':''}</tr>
-  ${d.slice((page-1)*n,page*n).map(r=>`<tr>${kol().map(c=>`<td>${c==='password'?'':cell(r,c)}</td>`).join('')}
-  ${act?`<td><button onclick="edit('${esc(r.id)}')">Ubah</button> <button onclick="hapus('${esc(r.id)}')">Hapus</button></td>`:''}</tr>`).join('')
-  ||'<tr><td colspan="12">Belum ada data.</td></tr>'}</table></div>
+    :(c==='link'||c==='lampiran')&&/^https?:\/\//.test(r[c])?`<a href="${esc(r[c])}" target="_blank" rel="noopener">Buka</a>`:esc(tampil(c,r[c]));
+  $('#tb').innerHTML=`<div class="bar"><b>Jumlah data: ${d.length}</b>${hps?`<button onclick="hapusPilih()">Hapus terpilih</button><button onclick="hapusSemua()">Hapus semua</button>`:''}</div>
+  <div class="wrap"><table><tr>${hps?`<th><input type="checkbox" aria-label="Pilih semua di halaman ini" onchange="document.querySelectorAll('.cek').forEach(e=>e.checked=this.checked)"></th>`:''}<th>No</th>${kol().map(c=>`<th>${lbl(c)}</th>`).join('')}${act||hps?'<th>Aksi</th>':''}</tr>
+  ${d.slice((page-1)*n,page*n).map((r,i)=>`<tr>${hps?`<td>${bisaHapus(r)?`<input type="checkbox" class="cek" value="${esc(r.id)}" aria-label="Pilih">`:''}</td>`:''}<td>${(page-1)*n+i+1}</td>${kol().map(c=>`<td>${c==='password'?'':cell(r,c)}</td>`).join('')}
+  ${act||hps?`<td>${act&&(M.user.peran==='admin'||bisaHapus(r))?`<button onclick="edit('${esc(r.id)}')">Ubah</button> `:''}${bisaHapus(r)?`<button onclick="hapus(['${esc(r.id)}'])">Hapus</button>`:''}</td>`:''}</tr>`).join('')
+  ||'<tr><td colspan="30">Belum ada data.</td></tr>'}</table></div>
   <div class="bar"><button onclick="page--;tabel()" ${page<2?'disabled':''}>Sebelumnya</button>Halaman ${page} dari ${max}
   <button onclick="page++;tabel()" ${page>=max?'disabled':''}>Berikutnya</button></div>`;
 }
 const opsi=(a,v)=>a.map(o=>`<option ${o==v?'selected':''}>${esc(o)}</option>`).join('');
 function input(c,v){
   const o=M.opt,list={...(V==='Nilai'&&{judul:o.tugas}),kelas:o.kelas,wali_kelas:o.kelas,mapel:o.mapel,guru:o.guru,guru_wali:o.guru,nisn:o.siswa.map(s=>s.nisn),...OPT};
+  if(c==='guru'||c==='guru_wali')return `<select name="${c}"><option></option>${o.guru.map(u=>`<option value="${esc(u)}" ${u===v?'selected':''}>${esc(tampil(c,u))}</option>`).join('')}</select>`;
+  if(V==='Pengajaran'&&c==='kelas')return `<select name="kelas" onchange="terisi(this.value)"><option></option>${opsi(o.kelas,v)}</select>`;
+  if(c==='jam'&&V==='Pengajaran'){const [a='',b='']=String(v).split('-');return `<span><input type="time" id="j1" value="${esc(a)}" onchange="setJam()"> - <input type="time" id="j2" value="${esc(b)}" onchange="setJam()"><input type="hidden" name="jam" value="${esc(v)}"></span>`}
   if(V==='Kelas'&&c==='kelas'||V==='Mapel'&&c==='mapel')delete list[c];
   if(c==='nisn'&&V!=='Siswa')return `<select name="nisn">${o.siswa.map(s=>`<option value="${esc(s.nisn)}" ${s.nisn===v?'selected':''}>${esc(s.nama+' ('+s.kelas+')')}</option>`).join('')}</select>`;
   if(c!=='nisn'&&list[c])return `<select name="${c}"><option></option>${opsi(list[c],v)}</select>`;
@@ -190,24 +202,37 @@ function input(c,v){
   if(c==='soal_isi'||c==='kegiatan')return `<textarea name="${c}" rows="3" cols="40">${esc(v)}</textarea>`;
   return `<input name="${c}" type="${c==='tanggal'||c==='tanggal_lahir'?'date':c==='password'?'password':['nilai','poin'].includes(c)?'number':'text'}" value="${esc(v)}">`;
 }
+function setJam(){const a=$('#j1').value,b=$('#j2').value;$('#form [name=jam]').value=a&&b&&a<b?a+'-'+b:''}
+function terisi(k){$('#terisi').innerHTML='<small>Sudah terisi di kelas ini: '+(M.opt.jadwal.filter(p=>p.kelas===k).map(p=>esc(`${p.mapel} (${tampil('guru',p.guru)}, ${p.hari} ${p.jam})`)).join('; ')||'belum ada')+'</small>'}
 function edit(id){
-  const r=rows.find(x=>x.id===id)||{};
+  const r=rows.find(x=>x.id===id)||{peran:peranUser};
   $('#form').innerHTML=`<div class="form">${fields().map(c=>`<label>${lbl(c)}${input(c,r[c]??'')}</label>`).join('')}
-  <button class="p" onclick="simpan('${esc(id||'')}')">Simpan</button><button onclick="$('#form').innerHTML=''">Batal</button></div>`;
+  ${V==='Pengajaran'?'<div id="terisi" style="flex-basis:100%"></div>':''}<button class="p" onclick="simpan('${esc(id||'')}')">Simpan</button><button onclick="$('#form').innerHTML=''">Batal</button></div>`;
 }
-async function kirim(data){await api('save',V,data);alert(data.length+' baris disimpan');M=await api('meta');if(V==='Setting')return shell();buka(V,$('nav .on'))}
+async function kirim(data){await api('save',V,data);alert(data.length+' baris disimpan');M=await api('meta');per=M.per;if(V==='Setting')return shell();buka(aktifMenu,$('nav .on'))}
 function simpan(id){const r={id:id||(V==='Setting'&&rows[0]?rows[0].id:'')};document.querySelectorAll('#form [name]').forEach(e=>r[e.name]=e.value);kirim([r])}
-async function hapus(id){if(confirm('Hapus data ini?')){await api('del',V,id);buka(V,$('nav .on'))}}
+function bisaHapus(r){
+  const p=M.user.peran;if(!r.id)return false;
+  if(p==='admin')return r.id!==M.user.id;
+  if(p==='kepsek')return ['Siswa','Kelas','Mapel','Semester','Pengajaran','Materi','Jurnal','Catatan'].includes(V);
+  return canWrite()&&r.guru===M.user.username;
+}
+async function hapus(ids){if(!confirm(`Hapus ${ids.length} data?`))return;const n=await api('del',V,ids);alert(n+' data dihapus');M=await api('meta');per=M.per;buka(aktifMenu,$('nav .on'))}
+function hapusPilih(){const ids=[...document.querySelectorAll('.cek:checked')].map(e=>e.value);ids.length?hapus(ids):alert('Centang data dulu')}
+function hapusSemua(){
+  const ids=view().filter(bisaHapus).map(r=>r.id);
+  if(prompt(`Ketik HAPUS untuk menghapus ${ids.length} data yang tampil (semua halaman)`)==='HAPUS')api('del',V,ids).then(async n=>{alert(n+' data dihapus');M=await api('meta');per=M.per;buka(aktifMenu,$('nav .on'))});
+}
 function tulis(data,nama){const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet(data),'Data');XLSX.writeFile(b,nama+'.xlsx')}
 function template(){tulis([fields()],'template-'+V)}
 async function impor(el){
   const b=XLSX.read(await el.files[0].arrayBuffer(),{cellDates:true});
   const data=XLSX.utils.sheet_to_json(b.Sheets[b.SheetNames[0]],{defval:''}).map(r=>{
     for(const k in r)if(r[k] instanceof Date)r[k]=new Date(r[k].getTime()+432e5).toLocaleDateString('en-CA');
-    delete r.id;return r});
+    delete r.id;['guru','guru_wali'].forEach(k=>{if(r[k])r[k]=Object.keys(M.opt.nama).find(u=>M.opt.nama[u]===r[k])||r[k]});return r});
   if(data.length)kirim(data);
 }
-const isi=()=>{const c=kol().filter(c=>c!=='password');return[c,...view().map(r=>c.map(k=>r[k]??''))]};
+const isi=()=>{const c=kol().filter(c=>c!=='password');return[c,...view().map(r=>c.map(k=>tampil(k,r[k])??''))]};
 function excel(){tulis(isi(),nm(V))}
 function pdf(){
   const d=new jspdf.jsPDF({orientation:'landscape'}),s=M.set,[h,...b]=isi();
@@ -228,7 +253,7 @@ const hadir=()=>V==='Input Presensi';
 async function massal(){
   const v=V,a=M.opt.ajar;
   materi=hadir()?[]:await api('load','Materi');if(V!==v)return;
-  $('main').innerHTML=`<h3>${V}</h3><div class="bar"><select id="aj" onchange="ganti()">${a.map((p,i)=>`<option value="${i}">${esc([p.kelas,p.mapel,p.hari,p.jam,p.guru].join(', '))}</option>`).join('')}</select>
+  $('main').innerHTML=`<h3>${V}</h3><div class="bar"><select id="aj" onchange="ganti()">${a.map((p,i)=>`<option value="${i}">${esc([p.kelas,p.mapel,p.hari,p.jam,tampil('guru',p.guru)].join(', '))}</option>`).join('')}</select>
   <input id="tg" type="date" value="${new Date().toLocaleDateString('en-CA')}" onchange="ganti()">
   ${hadir()?'':`<select id="jn" onchange="ganti()">${opsi(['Harian','UTS','UAS'])}</select><select id="jd" onchange="ganti()"></select>`}
   <button onclick="muat()">Tampilkan siswa</button></div>
@@ -280,8 +305,8 @@ async function simpanMassal(){
 async function progres(){
   const d=await api('progres');if(V!=='Progres Tugas')return;
   const kls=[...new Set(d.map(t=>t.kelas))].sort();
-  const gambar=k=>$('#pg').innerHTML=d.filter(t=>!k||t.kelas===k).map(t=>`<details><summary><b>${esc(t.judul)}</b>, ${esc(t.mapel)}, kelas ${esc(t.kelas)}: ${t.siswa.filter(s=>s.sudah).length} dari ${t.siswa.length} sudah mengerjakan</summary>
-    ${t.siswa.sort(az).map(s=>`<div>${esc(s.nama)} (${esc(s.nisn)}) <span class="${s.sudah?'ok':'belum'}">${s.sudah?'Sudah':'Belum'}</span></div>`).join('')}</details>`).join('')||'<p>Belum ada tugas.</p>';
+  const gambar=k=>$('#pg').innerHTML=`<p><b>Jumlah data: ${d.filter(t=>!k||t.kelas===k).length}</b></p>`+d.filter(t=>!k||t.kelas===k).map((t,i)=>`<details><summary>${i+1}. <b>${esc(t.judul)}</b>, ${esc(t.mapel)}, kelas ${esc(t.kelas)}: ${t.siswa.filter(s=>s.sudah).length} dari ${t.siswa.length} sudah mengerjakan</summary>
+    ${t.siswa.sort(az).map((s,j)=>`<div>${j+1}. ${esc(s.nama)} (${esc(s.nisn)}) <span class="${s.sudah?'ok':'belum'}">${s.sudah?'Sudah':'Belum'}</span></div>`).join('')}</details>`).join('')||'<p>Belum ada tugas.</p>';
   $('main').innerHTML=`<h3>Progres Tugas</h3><div class="bar"><select id="fk"><option value="">Semua kelas</option>${opsi(kls)}</select></div><div id="pg"></div>`;
   $('#fk').onchange=e=>gambar(e.target.value);gambar('');
 }
@@ -313,7 +338,7 @@ function buatUser(){
   <button class="p" onclick="jalankanUser()">Buat akun sekarang</button>`;
 }
 async function jalankanUser(){
-  const r=await api('generate');M=await api('meta');M.opt.siswa.sort(az);
+  const r=await api('generate');M=await api('meta');per=M.per;M.opt.siswa.sort(az);
   alert(`${r.baru} akun baru dibuat, ${r.direset} password siswa bawaan lama diganti menjadi siswa123.`);
 }
 function cadangan(){
@@ -372,10 +397,10 @@ async function rekap(){
 async function tugas(){
   const [m,n,k]=await Promise.all([api('load','Materi'),api('load','Nilai'),api('kerjaku')]);
   if(V!=='Tugas & Ujian')return;
-  $('main').innerHTML=`<h3>Tugas & Ujian</h3>`+(m.slice().reverse().map(t=>{
+  $('main').innerHTML=`<h3>Tugas & Ujian</h3>`+`<p><b>Jumlah data: ${m.length}</b></p>`+(m.slice().reverse().map((t,i)=>{
     const ada=k.includes(t.id),nilai=n.filter(x=>x.judul===t.judul&&x.mapel===t.mapel).pop()?.nilai??'Belum dinilai';
     const a=(u,l)=>/^https:\/\//.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a> `:'';
-    return `<details open><summary><b>${esc(t.judul)}</b>, ${esc(t.mapel)} (${esc(t.jenis)}, ${esc(t.tanggal)})</summary><p style="white-space:pre-wrap">${esc(t.soal_isi)}</p>
+    return `<details open><summary>${i+1}. <b>${esc(t.judul)}</b>, ${esc(t.mapel)} (${esc(t.jenis)}, ${esc(t.tanggal)})</summary><p style="white-space:pre-wrap">${esc(t.soal_isi)}</p>
     <p>${a(t.lampiran,'Buka lampiran')}${a(t.link,'Buka tautan')}</p>${t.jenis==='Materi'?'':`<div class="bar"><span class="${ada?'ok':'belum'}">${ada?'Sudah dikerjakan':'Belum dikerjakan'}</span>
     <button class="${ada?'':'p'}" onclick="tandai('${esc(t.id)}',${!ada})">${ada?'Batalkan tanda':'Tandai sudah dikerjakan'}</button><span>Nilai: ${esc(nilai)}</span></div>`}</details>`;
   }).join('')||'<p>Belum ada tugas.</p>');
